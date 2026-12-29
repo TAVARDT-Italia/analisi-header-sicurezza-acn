@@ -6,7 +6,7 @@
 
 # Auditor Header HTTP & ACN & GDPR Art. 32
 
-[![CI](https://github.com/TAVARDT-Italia/http-security-scanner-it/actions/workflows/ci.yml/badge.svg)](https://github.com/TAVARDT-Italia/http-security-scanner-it/actions/workflows/ci.yml)
+[![CI](https://github.com/TAVARDT-Italia/analisi-header-sicurezza-acn/actions/workflows/ci.yml/badge.svg)](https://github.com/TAVARDT-Italia/analisi-header-sicurezza-acn/actions/workflows/ci.yml)
 [![TAVARDT Diagnostica Web](https://img.shields.io/badge/TAVARDT-Diagnostica%20Web-1e00ff.svg)](https://tools.tavardt.com/it/analisi-header-sicurezza/)
 [![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -56,7 +56,7 @@ jobs:
   http-security:
     runs-on: ubuntu-latest
     steps:
-      - uses: TAVARDT-Italia/http-security-scanner-it@v1
+      - uses: TAVARDT-Italia/analisi-header-sicurezza-acn@v1
         with:
           target: https://ag.tavardt.com/it/
           strict: "true"
