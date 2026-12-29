@@ -4,147 +4,109 @@
   </a>
 </p>
 
-# Scanner Intestazioni di Sicurezza HTTP
+# Auditor Header HTTP & ACN & GDPR Art. 32
 
-[![Ambito di Verifica Perimetrale](https://img.shields.io/badge/TAVARDT-Diagnostica%20Tecnica-5b3cf5.svg)](https://tools.tavardt.com/it/analisi-header-sicurezza/)
-[![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
+[![CI](https://github.com/TAVARDT-Italia/http-security-scanner-it/actions/workflows/ci.yml/badge.svg)](https://github.com/TAVARDT-Italia/http-security-scanner-it/actions/workflows/ci.yml)
+[![TAVARDT Diagnostica Web](https://img.shields.io/badge/TAVARDT-Diagnostica%20Web-1e00ff.svg)](https://tools.tavardt.com/it/analisi-header-sicurezza/)
+[![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Verifica tecnica perimetrale delle intestazioni di sicurezza HTTP allineata con i provvedimenti del Garante Privacy e gli standard ACN in Italia.
-
-Ingegnerizzato e gestito dalla divisione di ciberdifesa di **TAVARDT** per le infrastrutture web italiane.
+Linee guida Agenzia per la Cybersicurezza Nazionale (ACN) e Articolo 32 del GDPR per la sicurezza HTTP in Italia
 
 ***
 
-## 1. Ambito di Verifica Perimetrale
+## 1. Ambito Tecnico e Normativo
 
-Questa utilità da terminale analizza la corretta configurazione delle intestazioni crittografiche e di isolamento delle sessioni web:
-
-* **Strict-Transport-Security (HSTS):** Impone connessioni cifrate sicure via HTTPS e impedisce attacchi di downgrade SSL.
-* **Content-Security-Policy (CSP):** Blocca l'iniezione di script malevoli (XSS) e limita le origini autorizzate al caricamento di risorse.
-* **X-Frame-Options:** Impedisce attacchi di clickjacking gestendo i permessi di incorporazione in frame e iframe.
-* **X-Content-Type-Options:** Previene l'esecuzione impropria di file dovuta a vulnerabilità di MIME-sniffing.
-* **Referrer-Policy:** Protegge i parametri sensibili negli URL di provenienza contro la dispersione verso terze parti.
-* **Permissions-Policy:** Applica il principio del privilegio minimo alle API hardware del browser (fotocamera, microfono, geolocalizzazione).
-
-***
-
-## 2. Matrice di Sicurezza Baseline e Mitigazione del Rischio
-
-<table>
-  <thead>
-    <tr>
-      <th>Intestazione di Sicurezza</th>
-      <th>Vettore di Rischio Mitigato</th>
-      <th>Comportamento Predefinito (Assente)</th>
-      <th>Baseline di Sicurezza Consigliata</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><strong>Strict-Transport-Security</strong></td>
-      <td>Attacchi di SSL-stripping e downgrade del protocollo</td>
-      <td>Connessione iniziale effettuata via HTTP in chiaro</td>
-      <td><code>max-age=31536000; includeSubDomains; preload</code></td>
-    </tr>
-    <tr>
-      <td><strong>Content-Security-Policy</strong></td>
-      <td>Cross-Site Scripting (XSS) e iniezione di dati</td>
-      <td>Esecuzione indiscriminata di script da qualsiasi origine</td>
-      <td>Definizione esplicita delle sorgenti autorizzate per script</td>
-    </tr>
-    <tr>
-      <td><strong>X-Frame-Options</strong></td>
-      <td>Clickjacking e incorporamento dannoso in iframe</td>
-      <td>Pagina incorporabile in qualsiasi portale terzo</td>
-      <td><code>DENY</code> o <code>SAMEORIGIN</code></td>
-    </tr>
-    <tr>
-      <td><strong>X-Content-Type-Options</strong></td>
-      <td>MIME-sniffing ed esecuzione impropria di file</td>
-      <td>Il browser tenta di dedurre tipi MIME non sicuri</td>
-      <td><code>nosniff</code></td>
-    </tr>
-    <tr>
-      <td><strong>Referrer-Policy</strong></td>
-      <td>Dispersione di parametri e token negli URL</td>
-      <td>URL completo inviato a origini esterne</td>
-      <td><code>strict-origin-when-cross-origin</code></td>
-    </tr>
-    <tr>
-      <td><strong>Permissions-Policy</strong></td>
-      <td>Accesso non autorizzato a sensori hardware</td>
-      <td>Interfacce hardware accessibili senza restrizioni centrali</td>
-      <td>Blocco perimetrale di fotocamera, microfono e posizione</td>
-    </tr>
-  </tbody>
-</table>
+* **Strict-Transport-Security (HSTS)** (`max-age >= 15552000s`)
+* **Content-Security-Policy (CSP)**
+* **Protezione Anti-Clickjacking (X-Frame-Options / frame-ancestors)**
+* **X-Content-Type-Options (nosniff)**
+* **Referrer-Policy**
+* **Permissions-Policy**
+* **Oscuramento Versione Server (Server / X-Powered-By)**
 
 ***
 
-## 3. Guida Rapida all'Esecuzione e Automazione
-
-Esegui lo strumento direttamente tramite Python senza necessità di librerie esterne:
+## 2. Avvio Rapido (CLI Zero Dipendenze)
 
 ```bash
-python scanner.py esempio.it
+python scanner.py https://ag.tavardt.com/it/
+python scanner.py https://ag.tavardt.com/it/ --markdown --strict
 ```
 
-Il motore di analisi valuta le risposte dei server web in modo deterministico:
-
-* **Libreria Standard Nativa:** Opera esclusivamente tramite la libreria standard di Python (`urllib.request`), eliminando ogni dipendenza di terze parti.
-* **Punteggio Deterministico:** Valuta le sei intestazioni fondamentali in modo insensibile al maiuscolo/minuscolo e restituisce un punteggio intero da zero a sei.
-* **Integrazione Continua in CI/CD:** Si integra in modo lineare nelle pipeline di deploy e nei flussi di verifica automatizzata della conformità.
-
-***
-
-## 4. Domande Frequenti (FAQ Tecnico)
-
-### 1. In che modo l'assenza di HSTS espone gli utenti ad attacchi di tipo SSL-stripping?
-Senza Strict-Transport-Security, il browser tenta inizialmente una connessione HTTP non crittografata prima del redirect HTTPS. Un attaccante sulla rete locale può intercettare questa richiesta iniziale, degradare la sicurezza e catturare credenziali in testo chiaro.
-
-### 2. Qual è la funzione difensiva primaria di Content-Security-Policy (CSP)?
-Content-Security-Policy funge da difesa approfondita contro gli attacchi di Cross-Site Scripting (XSS) e l'iniezione di dati. Definisce in modo deterministico le origini affidabili per script e risorse, bloccando l'esecuzione di codice non autorizzato nel browser.
-
-### 3. Come impedisce l'intestazione X-Frame-Options gli attacchi di clickjacking?
-X-Frame-Options indica al browser se una pagina può essere incorporata all'interno di elementi frame, iframe o object. L'impostazione su DENY o SAMEORIGIN impedisce a portali terzi di sovrapporre interfacce trasparenti per dirottare i clic degli utenti.
-
-### 4. Perché Permissions-Policy è essenziale per la riservatezza e il minimo privilegio?
-Permissions-Policy controlla rigorosamente l'accesso del browser a risorse hardware critiche quali fotocamera, microfono e geolocalizzazione. Questa intestazione impedisce a script di terze parti o iframe non verificati di accedere ai sensori del dispositivo.
-
-### 5. Questo scanner di intestazioni HTTP può essere integrato in pipeline di CI/CD?
-Sì, `scanner.py` è sviluppato utilizzando esclusivamente la libreria standard di Python, senza dipendenze esterne. Fornisce un punteggio di audit deterministico, risultando ideale per controlli automatici di conformità nelle fasi di build e rilascio software.
+```text
+==============================================================
+  TAVARDT: Auditor HTTP Sicurezza & ACN & GDPR Art. 32
+==============================================================
+  Obiettivo: https://ag.tavardt.com/it/
+  Punteggio:  [####################] 100/100 (Voto A+)
+  Stato: CONFORME (>= 80)
+==============================================================
+```
 
 ***
 
-## 5. Strumenti Diagnostici Online (Italia)
+## 3. Automazione GitHub Actions (CI/CD)
 
-Verifica la sicurezza perimetrale delle tue applicazioni web tramite gli strumenti ufficiali TAVARDT:
+```yaml
+name: HTTP Security Audit
+on: [push, pull_request]
 
-* [Validatore Consent Mode v2 e GDPR](https://tools.tavardt.com/it/validatore-consent-mode-v2-gdpr/)
-* [Verifica Protocollo DMARC ed Email](https://tools.tavardt.com/it/verifica-dmarc-email/)
-* [Scansione File e Segreti Esposti](https://tools.tavardt.com/it/scansione-file-esposti/)
-* [Suite Diagnostica Completa Italia](https://tools.tavardt.com/it/)
+jobs:
+  http-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: TAVARDT-Italia/http-security-scanner-it@v1
+        with:
+          target: https://ag.tavardt.com/it/
+          strict: "true"
+          format: "markdown"
+```
 
 ***
 
-## 6. Consulenza e Difesa Perimetrale in Italia
+## 4. Test Automatizzati
 
-Per consulenza tecnica in sicurezza perimetrale, adeguamento al GDPR e hardening di server a Roma, Milano o Torino, contatta il team di **TAVARDT**.
+```bash
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+***
+
+## 5. Domande Frequenti (FAQ Legale e Tecnica)
+
+### 1. Come si collegano gli header HTTP alle linee guida ACN e al GDPR Art. 32?
+
+L’Art. 32 del GDPR richiede misure tecniche adeguate per proteggere i dati. HSTS, CSP e `Referrer-Policy` prevengono downgrade TLS, XSS e fuga di parametri sensibili.
+
+### 2. Perché l’esposizione di `Server` o `X-Powered-By` riduce il punteggio?
+
+Mostrare la versione esatta del server web o di PHP/Node facilita l’individuazione automatica di CVE note.
+
+### 3. `CSP frame-ancestors` è accettato al posto di `X-Frame-Options`?
+
+Sì. L’auditor considera valida sia la direttiva `frame-ancestors` in CSP sia `X-Frame-Options`.
+
+### 4. Qual è il `max-age` minimo richiesto per HSTS?
+
+Almeno `15552000` secondi (6 mesi), con `31536000` (1 anno) raccomandato.
+
+### 5. Come integrare il controllo in CI/CD su GitHub?
+
+Imposta `strict: "true"` nella GitHub Action per bloccare automaticamente i deploy con punteggio inferiore a 80/100.
 
 ***
 
 ## Link Utili
 
+* **Analizzatore Web Gratuito:** https://tools.tavardt.com/it/analisi-header-sicurezza/
 * **Portale Aziendale:** https://ag.tavardt.com/it/
-* **Suite di Diagnostica:** https://tools.tavardt.com/it/
 * **Contatto Tecnico:** https://ag.tavardt.com/it/contatto/
 
 ***
 
-### Licenza
-Rilasciato sotto licenza MIT.
+## Licenza
 
-***
+Distribuito con Licenza MIT. Vedi [LICENSE](LICENSE).
 
-© 2026 TAVARDT. Tutti i diritti riservati.
+© 2026 TAVARDT.
