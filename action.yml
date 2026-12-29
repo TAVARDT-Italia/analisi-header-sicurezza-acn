@@ -1,5 +1,5 @@
-name: "TAVARDT: HTTP Security & ACN & GDPR Art. 32 Auditor"
-description: "Analizza gli header HTTP secondo le linee guida ACN e il GDPR Art. 32."
+name: "TAVARDT: Auditor Header HTTP, ACN & GDPR Art. 32"
+description: "Verifica header HTTP, HSTS, CSP e banner server secondo le linee guida ACN e l'Art. 32 del GDPR."
 author: "TAVARDT"
 branding:
   icon: "shield"
