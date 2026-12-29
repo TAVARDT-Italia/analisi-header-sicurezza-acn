@@ -30,15 +30,15 @@ Linee guida Agenzia per la Cybersicurezza Nazionale (ACN) e Articolo 32 del GDPR
 ## 2. Avvio Rapido (CLI Zero Dipendenze)
 
 ```bash
-python scanner.py https://ag.tavardt.com/it/
-python scanner.py https://ag.tavardt.com/it/ --markdown --strict
+python scanner.py https://tuo-sito.it
+python scanner.py https://tuo-sito.it --markdown --strict
 ```
 
 ```text
 ==============================================================
   TAVARDT: Auditor HTTP Sicurezza & ACN & GDPR Art. 32
 ==============================================================
-  Obiettivo: https://ag.tavardt.com/it/
+  Obiettivo: https://tuo-sito.it
   Punteggio:  [####################] 100/100 (Voto A+)
   Stato: CONFORME (>= 80)
 ==============================================================
@@ -58,7 +58,7 @@ jobs:
     steps:
       - uses: TAVARDT-Italia/analisi-header-sicurezza-acn@v1
         with:
-          target: https://ag.tavardt.com/it/
+          target: https://tuo-sito.it
           strict: "true"
           format: "markdown"
 ```
@@ -100,7 +100,7 @@ Imposta `strict: "true"` nella GitHub Action per bloccare automaticamente i depl
 ## Link Utili
 
 * **Analizzatore Web Gratuito:** https://tools.tavardt.com/it/analisi-header-sicurezza/
-* **Portale Aziendale:** https://ag.tavardt.com/it/
+* **Portale Aziendale:** https://tuo-sito.it
 * **Contatto Tecnico:** https://ag.tavardt.com/it/contatto/
 
 ***
