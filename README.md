@@ -109,4 +109,4 @@ Imposta `strict: "true"` nella GitHub Action per bloccare automaticamente i depl
 
 Distribuito con Licenza MIT. Vedi [LICENSE](LICENSE).
 
-© 2026 TAVARDT.
+© 2027 TAVARDT.
